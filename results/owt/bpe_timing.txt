@@ -1,0 +1,15 @@
+finished_at: 2026-12-12T17:32:58+0000
+input_path: data/owt_train.txt
+input_bytes: 11920511059
+target_vocab_size: 32000
+special_tokens: ['<|endoftext|>']
+num_processes: 64
+cpu_count: 256
+platform: Linux-6.8.0-138-generic-x86_64-with-glibc2.35
+train_seconds: 9197.41
+vocab_size: 32000
+num_merges: 31743
+longest_token_bytes: 64
+longest_tokens: ['ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ', '----------------------------------------------------------------']
+peak_rss_main_mb: 9274.17
+peak_rss_largest_worker_mb: 9274.17

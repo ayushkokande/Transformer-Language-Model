@@ -1,0 +1,54 @@
+{
+  "generated_by": "scripts/plot_loss_curve.py",
+  "generated_at": "2026-12-10T15:57:38-0500",
+  "device": "mps",
+  "torch_version": "2.6.0",
+  "n_batches": 25,
+  "batch_size": 64,
+  "context_length": 256,
+  "seed": 0,
+  "checkpoints": [
+    "checkpoint_20000.pt",
+    "checkpoint_40000.pt",
+    "checkpoint_60000.pt",
+    "checkpoint_80000.pt",
+    "checkpoint_94000.pt",
+    "checkpoint_100000.pt"
+  ],
+  "iters": [
+    0,
+    20000,
+    40000,
+    60000,
+    80000,
+    94000,
+    100000
+  ],
+  "train_losses": [
+    9.263115005493164,
+    1.3945413970947265,
+    1.3019056701660157,
+    1.2507076120376588,
+    1.218158254623413,
+    1.2056093215942383,
+    1.2036526012420654
+  ],
+  "val_losses": [
+    9.26221492767334,
+    1.393546805381775,
+    1.3068163299560547,
+    1.2588363790512085,
+    1.2289557981491088,
+    1.218159031867981,
+    1.2162282276153564
+  ],
+  "hparams": {
+    "vocab_size": 10000,
+    "context_length": 256,
+    "d_model": 512,
+    "num_layers": 6,
+    "num_heads": 8,
+    "d_ff": 1344
+  },
+  "n_params": 28924416
+}

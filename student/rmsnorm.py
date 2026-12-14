@@ -5,9 +5,7 @@ import torch.nn as nn
 
 
 class RMSNorm(nn.Module):
-    """
-    Root Mean Square Layer Normalization (RMSNorm).
-    """
+    """x / sqrt(mean(x^2) + eps) * gain over the last dimension, computed in float32."""
 
     def __init__(
         self,
@@ -19,29 +17,10 @@ class RMSNorm(nn.Module):
         super().__init__()
         self.d_model = d_model
         self.eps = eps
-
         self.weight = nn.Parameter(torch.ones(d_model, device=device, dtype=dtype))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """
-        Apply RMSNorm to input tensor.
-        
-        Args:
-            x: Input tensor of shape (batch_size, sequence_length, d_model)
-               or any shape ending with d_model
-            
-        Returns:
-            Normalized tensor of the same shape as x
-        """
-        original_dtype = x.dtype
-        
-        x_f32 = x.to(torch.float32) 
-        x_squared = x_f32 ** 2
-        mean_x_squared = x_squared.mean(dim=-1, keepdim=True)
-        rms = torch.sqrt(mean_x_squared + self.eps)
-        
-        x_norm = x_f32 / rms
-        
-        output = x_norm * self.weight
-        
-        return output.to(original_dtype)
+        in_dtype = x.dtype
+        x = x.to(torch.float32)
+        rms = torch.sqrt((x**2).mean(dim=-1, keepdim=True) + self.eps)
+        return (x / rms * self.weight).to(in_dtype)

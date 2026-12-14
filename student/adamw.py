@@ -1,7 +1,4 @@
-"""
-AdamW optimizer implementation.
-Adam with decoupled weight decay (Loshchilov & Hutter, 2019).
-"""
+"""AdamW: Adam with decoupled weight decay (Loshchilov & Hutter, 2019)."""
 
 import math
 from typing import Any, Callable, Optional

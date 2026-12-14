@@ -1,0 +1,42 @@
+{
+  "args": {
+    "train_data": "artifacts/train.npy",
+    "val_data": "artifacts/val.npy",
+    "data_dtype": "uint32",
+    "vocab_size": 10000,
+    "context_length": 256,
+    "d_model": 512,
+    "num_layers": 4,
+    "num_heads": 16,
+    "d_ff": 1344,
+    "rope_theta": 10000.0,
+    "norm": "pre",
+    "pos": "none",
+    "ffn": "swiglu",
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "batch_size": 32,
+    "max_iters": 40000,
+    "warmup_iters": 100,
+    "cosine_cycle_iters": 40000,
+    "max_grad_norm": 1.0,
+    "checkpoint_dir": "artifacts/checkpoints_full/pos_none",
+    "checkpoint_every": 40000,
+    "log_every": 10,
+    "val_every": 1000,
+    "wandb_project": "a1-full",
+    "wandb_run_name": "pos_none",
+    "log_csv": "results/full/ablations/pos_none.csv",
+    "seed": 0,
+    "device": "cuda"
+  },
+  "n_params": 22696448,
+  "torch_version": "2.6.0+cu124",
+  "device_name": "NVIDIA A100-SXM4-80GB",
+  "started_at": "2026-12-14T10:02:13+0000"
+}

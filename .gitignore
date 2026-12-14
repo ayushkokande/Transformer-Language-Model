@@ -161,18 +161,19 @@ cython_debug/
 
 .ruff_cache/
 *.zip
-# Trained model outputs (kept local; too large for GitHub)
-artifacts/
+
+# Editor / OS
+.vscode/
+.DS_Store
+
+# Data, tokenized datasets and checkpoints (too large for GitHub)
 data/
-model.pt
+artifacts/
+artifacts_owt/
 checkpoints/
 *.pt
-# keep small graded test fixtures
 !tests/**/*.pt
 
-# Local-only files
-.DS_Store
-*.bak
-.claude/
-Ayush_Kokande_resume_t.pdf
-writeup.pdf
+# Experiment runs
+wandb/
+results/**/*.csv.partial

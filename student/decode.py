@@ -1,160 +1,155 @@
 #!/usr/bin/env python3
 """
-Decode / generate text from a trained Transformer LM checkpoint.
+Generate text from a trained checkpoint with temperature and top-p sampling.
 
-Supports:
-- user-provided prompt
-- max generated tokens
-- temperature sampling
-- top-p (nucleus) sampling
+    uv run python -m student.decode --checkpoint artifacts/checkpoints/checkpoint_100000.pt \
+        --vocab_json artifacts/vocab.json --merges_txt artifacts/merges.txt \
+        --prompt "Once upon a time" --temperature 0.8 --top_p 0.95
 """
 
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 from pathlib import Path
 
 import torch
-import torch.nn.functional as F
 
 from student.lm import TransformerLM
+from student.softmax import softmax
 from student.tokenizer import Tokenizer
 
 
-def _infer_hparams_from_state_dict(
+def infer_hparams_from_state_dict(
     state: dict[str, torch.Tensor],
     context_length: int | None = None,
     num_heads: int | None = None,
 ) -> dict[str, int]:
+    """
+    Read the model shape back from a state dict. context_length and num_heads can only
+    be inferred from the RoPE buffers, which newer checkpoints don't save, so for those
+    they have to be passed in.
+    """
     vocab_size, d_model = state["token_embeddings.weight"].shape
+    layer_ids = {int(k.split(".")[1]) for k in state if k.startswith("layers.") and k.split(".")[1].isdigit()}
+    num_layers = max(layer_ids) + 1 if layer_ids else 0
 
-    layer_ids = []
-    for k in state.keys():
-        if k.startswith("layers."):
-            parts = k.split(".")
-            if len(parts) > 1 and parts[1].isdigit():
-                layer_ids.append(int(parts[1]))
-    num_layers = (max(layer_ids) + 1) if layer_ids else 0
-
-    # RoPE cos/sin are registered as non-persistent buffers, so they may be
-    # absent from the checkpoint. When present, infer context_length/num_heads
-    # from cos's shape; otherwise the caller must supply them explicitly.
-    rope_cos_key = next((k for k in state.keys() if k.endswith("rope.cos")), None)
+    rope_cos_key = next((k for k in state if k.endswith("rope.cos")), None)
     if rope_cos_key is not None:
         cos = state[rope_cos_key]
-        if context_length is None:
-            context_length = int(cos.shape[0])
-        if num_heads is None:
-            head_dim = int(cos.shape[1]) * 2
-            num_heads = int(d_model // head_dim) if head_dim > 0 else 1
+        context_length = context_length or int(cos.shape[0])
+        num_heads = num_heads or int(d_model // (2 * int(cos.shape[1])))
     if context_length is None or num_heads is None:
         raise ValueError(
-            "Checkpoint has no 'rope.cos' buffer (saved with persistent=False), so "
-            "context_length and num_heads cannot be inferred. Pass them explicitly "
-            "(e.g. --context_length 256 --num_heads 8)."
+            "Checkpoint has no 'rope.cos' buffer, so context_length and num_heads cannot be "
+            "inferred. Pass them explicitly (e.g. --context_length 256 --num_heads 8)."
         )
 
-    w1_key = next(k for k in state.keys() if k.endswith("ffn.w1.W"))
-    d_ff = int(state[w1_key].shape[0])
-
+    w1_key = next(k for k in state if k.endswith("ffn.w1.W"))
     return {
         "vocab_size": int(vocab_size),
         "context_length": int(context_length),
         "d_model": int(d_model),
         "num_layers": int(num_layers),
         "num_heads": int(num_heads),
-        "d_ff": int(d_ff),
+        "d_ff": int(state[w1_key].shape[0]),
     }
 
 
-def _get_end_token_id(tokenizer: Tokenizer, end_token: str) -> int | None:
-    end_bytes = end_token.encode("utf-8")
-    b2i = getattr(tokenizer, "_bytes_to_id", None)
-    if isinstance(b2i, dict) and end_bytes in b2i:
-        return int(b2i[end_bytes])
-    return None
+def load_model(
+    checkpoint: str | Path,
+    device: str,
+    context_length: int | None = None,
+    num_heads: int | None = None,
+) -> TransformerLM:
+    """Load a training checkpoint (or a bare state dict) into an eval-mode model."""
+    ckpt = torch.load(checkpoint, map_location="cpu")
+    state = ckpt["model"] if isinstance(ckpt, dict) and "model" in ckpt else ckpt
+    hparams = infer_hparams_from_state_dict(state, context_length=context_length, num_heads=num_heads)
+    model = TransformerLM(**hparams).to(device)
+    model.load_state_dict(state)
+    model.eval()
+    return model
 
 
-def _sample_next_token(
-    logits: torch.Tensor, temperature: float, top_p: float
-) -> torch.Tensor:
+def sample_next_token(logits: torch.Tensor, temperature: float, top_p: float) -> torch.Tensor:
+    """
+    Sample one token id from (vocab_size,) logits. temperature 0 is greedy. With top_p < 1
+    only the smallest set of tokens whose probabilities add up to top_p is kept.
+    """
     if temperature <= 0:
         return torch.argmax(logits, dim=-1, keepdim=True)
 
-    logits = logits / temperature
-    probs = F.softmax(logits, dim=-1)
-
+    probs = softmax(logits / temperature, dim=-1)
     if top_p >= 1.0:
         return torch.multinomial(probs, num_samples=1)
 
-    sorted_probs, sorted_idx = torch.sort(probs, descending=True)
-    cum = torch.cumsum(sorted_probs, dim=-1)
-    keep = (cum - sorted_probs) < top_p
+    sorted_probs, sorted_ids = torch.sort(probs, descending=True)
+    # keep a token if the tokens ranked above it don't reach top_p yet
+    keep = (torch.cumsum(sorted_probs, dim=-1) - sorted_probs) < top_p
     keep[..., 0] = True
+    kept = sorted_probs * keep
+    choice = torch.multinomial(kept / kept.sum(dim=-1, keepdim=True), num_samples=1)
+    return sorted_ids.gather(dim=-1, index=choice)
 
-    filtered = sorted_probs * keep
-    filtered = filtered / filtered.sum(dim=-1, keepdim=True)
-    sampled_pos = torch.multinomial(filtered, num_samples=1)
-    return sorted_idx.gather(dim=-1, index=sampled_pos)
+
+@torch.no_grad()
+def generate(
+    model: TransformerLM,
+    prompt_ids: list[int],
+    max_new_tokens: int,
+    temperature: float = 1.0,
+    top_p: float = 1.0,
+    end_id: int | None = None,
+) -> Iterator[int]:
+    """Yield new token ids one at a time, stopping after end_id or max_new_tokens."""
+    device = next(model.parameters()).device
+    idx = torch.tensor(prompt_ids, dtype=torch.long, device=device).unsqueeze(0)
+    for _ in range(max_new_tokens):
+        logits = model(idx[:, -model.context_length :])
+        next_id = sample_next_token(logits[0, -1], temperature=temperature, top_p=top_p)
+        idx = torch.cat([idx, next_id.view(1, 1)], dim=1)
+        yield int(next_id)
+        if end_id is not None and int(next_id) == end_id:
+            break
 
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Generate text from a trained Transformer LM checkpoint.")
-    p.add_argument("--checkpoint", type=str, required=True, help="Path to checkpoint .pt file")
-    p.add_argument("--vocab_json", type=str, required=True, help="Path to vocab json produced by BPE training")
-    p.add_argument("--merges_txt", type=str, required=True, help="Path to merges txt produced by BPE training")
-    p.add_argument("--prompt", type=str, default="", help="Prompt text to condition on")
-    p.add_argument("--prompt_path", type=str, default=None, help="Optional path to a text file containing the prompt")
-    p.add_argument("--max_new_tokens", type=int, default=256, help="Maximum number of new tokens to generate")
-    p.add_argument("--temperature", type=float, default=1.0, help="Softmax temperature (0 = greedy)")
-    p.add_argument("--top_p", type=float, default=1.0, help="Top-p / nucleus sampling threshold (1.0 = disabled)")
-    p.add_argument("--end_token", type=str, default="<|endoftext|>", help="Stop generation when this token is produced (if in vocab)")
-    p.add_argument("--context_length", type=int, default=None, help="Override (needed if checkpoint lacks rope.cos buffer)")
-    p.add_argument("--num_heads", type=int, default=None, help="Override (needed if checkpoint lacks rope.cos buffer)")
+    p.add_argument("--checkpoint", type=str, required=True)
+    p.add_argument("--vocab_json", type=str, required=True)
+    p.add_argument("--merges_txt", type=str, required=True)
+    p.add_argument("--prompt", type=str, default="")
+    p.add_argument("--prompt_path", type=str, default=None, help="Read the prompt from this file instead")
+    p.add_argument("--max_new_tokens", type=int, default=256)
+    p.add_argument("--temperature", type=float, default=1.0, help="0 = greedy")
+    p.add_argument("--top_p", type=float, default=1.0, help="1.0 = no top-p truncation")
+    p.add_argument("--end_token", type=str, default="<|endoftext|>", help="Stop when this token is generated")
+    p.add_argument("--context_length", type=int, default=None, help="Needed if the checkpoint has no rope.cos")
+    p.add_argument("--num_heads", type=int, default=None, help="Needed if the checkpoint has no rope.cos")
     p.add_argument("--device", type=str, default="cuda" if torch.cuda.is_available() else "cpu")
     return p.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    device = args.device
+    prompt = Path(args.prompt_path).read_text(encoding="utf-8") if args.prompt_path else args.prompt
 
-    prompt = args.prompt
-    if args.prompt_path is not None:
-        prompt = Path(args.prompt_path).read_text(encoding="utf-8")
+    tokenizer = Tokenizer.from_files(args.vocab_json, args.merges_txt, special_tokens=[args.end_token])
+    model = load_model(args.checkpoint, args.device, context_length=args.context_length, num_heads=args.num_heads)
 
-    tokenizer = Tokenizer.from_files(
-        vocab_filepath=args.vocab_json,
-        merges_filepath=args.merges_txt,
-        special_tokens=[args.end_token],
+    prompt_ids = tokenizer.encode(prompt)
+    new_ids = list(
+        generate(
+            model,
+            prompt_ids,
+            args.max_new_tokens,
+            temperature=args.temperature,
+            top_p=args.top_p,
+            end_id=tokenizer.token_id(args.end_token),
+        )
     )
-    end_id = _get_end_token_id(tokenizer, args.end_token)
-
-    ckpt = torch.load(args.checkpoint, map_location="cpu")
-    state = ckpt["model"] if isinstance(ckpt, dict) and "model" in ckpt else ckpt
-    assert isinstance(state, dict), "Checkpoint must be a state_dict or a dict containing 'model'"
-
-    h = _infer_hparams_from_state_dict(state, context_length=args.context_length, num_heads=args.num_heads)
-    model = TransformerLM(**h).to(device)
-    model.load_state_dict(state)
-    model.eval()
-
-    ids = tokenizer.encode(prompt)
-    idx = torch.tensor(ids, dtype=torch.long, device=device).unsqueeze(0)
-
-    with torch.no_grad():
-        for _ in range(args.max_new_tokens):
-            idx_cond = idx[:, -model.context_length :]
-            logits = model(idx_cond)
-            next_logits = logits[0, -1, :]
-            next_id = _sample_next_token(next_logits, temperature=args.temperature, top_p=args.top_p)
-            idx = torch.cat([idx, next_id.view(1, 1)], dim=1)
-
-            if end_id is not None and int(next_id.item()) == end_id:
-                break
-
-    out_text = tokenizer.decode(idx[0].tolist())
-    print(out_text)
+    print(tokenizer.decode(prompt_ids + new_ids))
 
 
 if __name__ == "__main__":

@@ -1,31 +1,29 @@
-# Deploy the playground to HuggingFace Spaces (free, permanent, embeddable)
+# Deploying the playground to HF Spaces
 
-End result: a permanent URL `https://<you>-tinystories-lm.hf.space` you can
-iframe into your portfolio. Free CPU tier — the model is ~28.9M params, fast
-enough on CPU.
+This puts `app.py` on a free CPU Space at `https://<you>-tinystories-lm.hf.space`, which can be
+embedded in a page with an iframe. The model is 28,924,416 parameters (counted from
+`checkpoint_100000.pt`).
 
-## 0. Prereqs
-- A HuggingFace account: https://huggingface.co/join
-- Your trained artifacts from RunPod: `checkpoint_100000.pt`, `vocab.json`, `merges.txt`
+## Prerequisites
+- A Hugging Face account (https://huggingface.co/join)
+- `checkpoint_100000.pt`, `vocab.json` and `merges.txt` from training
 
-## 1. Shrink the checkpoint (optional but recommended)
-The training checkpoint also stores optimizer state (~3x bigger). For inference
-you only need the model weights. Strip them out:
+## 1. Strip the optimizer state (optional)
+The training checkpoint also holds AdamW's two moment buffers, so it's about 3x the size of the
+weights. Inference only needs the weights:
 
 ```sh
 python -c "import torch; c=torch.load('checkpoint_100000.pt', map_location='cpu'); torch.save(c['model'] if 'model' in c else c, 'model.pt')"
 ```
 
-This turns ~300MB into ~100MB.
+That takes it from 347 MB to about 116 MB (28,924,416 fp32 weights).
 
 ## 2. Create the Space
-1. Go to https://huggingface.co/new-space
-2. Owner = you, Space name = `tinystories-lm`
-3. SDK = **Gradio**, Hardware = **CPU basic (free)**, Visibility = **Public**
-4. Create. Note the git URL it shows.
+At https://huggingface.co/new-space: name it `tinystories-lm`, SDK **Gradio**, hardware
+**CPU basic (free)**, visibility **Public**. Note the git URL it gives you.
 
-## 3. Assemble the Space repo
-Clone the (empty) Space and copy in the app + model. From this project root:
+## 3. Fill the Space repo
+From the project root:
 
 ```sh
 git clone https://huggingface.co/spaces/<you>/tinystories-lm
@@ -46,7 +44,7 @@ cp /path/to/vocab.json model/vocab.json
 cp /path/to/merges.txt model/merges.txt
 ```
 
-## 4. Push (model.pt needs Git LFS)
+## 4. Push (model.pt goes through Git LFS)
 ```sh
 git lfs install
 git lfs track "model/*.pt"
@@ -55,12 +53,11 @@ git commit -m "TinyStories LM playground"
 git push
 ```
 
-The Space builds automatically (~2-3 min). When it goes green, your app is live at:
-`https://huggingface.co/spaces/<you>/tinystories-lm`
+The Space builds on push and is live at `https://huggingface.co/spaces/<you>/tinystories-lm`
+once it turns green.
 
-## 5. Embed in your portfolio
-The direct app URL (for an iframe) is:
-`https://<you>-tinystories-lm.hf.space`
+## 5. Embed it
+Use the direct app URL in the iframe:
 
 ```html
 <iframe
@@ -68,9 +65,8 @@ The direct app URL (for an iframe) is:
   width="100%" height="640" frameborder="0"></iframe>
 ```
 
-That's it — permanent, free, always-on.
+Free Spaces sleep after a while without traffic, so the first load after that is slow.
 
 ## Notes
-- No CLI args needed on Spaces: `app.py` detects `SPACE_ID` and auto-loads from `model/`.
-- To override paths without renaming files, set Space *Variables*: `MODEL_CKPT`, `VOCAB_JSON`, `MERGES_TXT`.
-- Free CPU generates ~200 tokens in a few seconds. Fine for a demo.
+- No arguments needed on Spaces: `app.py` sees `SPACE_ID` and loads from `model/`.
+- To point at differently named files, set the Space variables `MODEL_CKPT`, `VOCAB_JSON`, `MERGES_TXT`.

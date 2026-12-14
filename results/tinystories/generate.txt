@@ -1,0 +1,18 @@
+### sample 1 (prompt: "Once upon a time", temperature 0.8, top-p 0.95, max 256 new tokens)
+Once upon a time, there was a little boy named Tim. Tim was a restless boy who loved to play outside. One day, he saw a big storm coming. He knew he had to stay inside, so he could play with his toys and have fun.
+Tim went to his mom and said, "Mom, I want to stay inside. Can I play with my toys?" His mom smiled and said, "Yes, Tim. You can play with your toys, but be careful not to get hurt."
+Tim played with his toys all day. He had so much fun, but he was also very tired. He went to his bed and lay down. He was happy that he stayed safe and had his toy chest to play with. And when the storm came, Tim and his toys went outside to play in the sun.
+<|endoftext|>
+
+### sample 2 (prompt: "Once upon a time", temperature 0.8, top-p 0.95, max 256 new tokens)
+Once upon a time, there was a little bunny named Ben. Ben loved to hop and play in the sun. One day, Ben saw a big patch of grass. He thought it would be fun to hop on it.
+Ben met a new friend, a squirrel named Sam. Sam said, "I like the patch too! Can we play on it?" Ben said, "Yes, let's play on the patch!" So, they played and had fun. They hopped and hopped all day long.
+But then, something unexpected happened. The patch started to move! It was not a patch, but a big, friendly turtle! The turtle said, "Hello, I am Tina! I was hiding in the patch, and I wanted to play too!" Ben and Sam were surprised but happy to have a new friend. They all played together on the big, fun patch every day.
+<|endoftext|>
+
+### sample 3 (prompt: "Once upon a time", temperature 0.8, top-p 0.95, max 256 new tokens)
+Once upon a time, there was a little girl named Mia. Mia was a fit girl who loved to run and play all day. One day, she found a big box in her room. Mia was very excited to see what was inside the box.
+Mia opened the box and found a lot of colorful balls. She thought it would be fun to play with the balls. Mia started to sort the balls by their colors: red, blue, yellow, and green. She put the red balls in one pile, the blue balls in another pile, and the green balls in a third pile. Mia was having so much fun sorting the balls.
+After playing, Mia found a note in the box. The note had a picture of a blue ball and a green ball. Mia showed the note to her mom. Her mom smiled and said, "This is a special note for you, Mia." Mia was so happy and could not wait to play with her new toys. She knew the colorful balls were a special gift from her grandma.
+<|endoftext|>
+

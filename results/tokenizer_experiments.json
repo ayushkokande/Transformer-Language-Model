@@ -1,0 +1,50 @@
+{
+  "n_docs": 10,
+  "seed": 0,
+  "compression": {
+    "ts10k_on_tinystories": {
+      "bytes": 7610,
+      "tokens": 1839,
+      "bytes_per_token": 4.138118542686242,
+      "mean_of_per_doc_ratios": 4.150838840698132
+    },
+    "ts10k_on_owt": {
+      "bytes": 39691,
+      "tokens": 12236,
+      "bytes_per_token": 3.2437888198757765,
+      "mean_of_per_doc_ratios": 3.1455014598283535
+    },
+    "owt32k_on_tinystories": {
+      "bytes": 7610,
+      "tokens": 1904,
+      "bytes_per_token": 3.9968487394957983,
+      "mean_of_per_doc_ratios": 4.016491549719757
+    },
+    "owt32k_on_owt": {
+      "bytes": 39691,
+      "tokens": 8794,
+      "bytes_per_token": 4.513418239708892,
+      "mean_of_per_doc_ratios": 4.470380066600729
+    }
+  },
+  "throughput": {
+    "ts10k_on_tinystories": {
+      "sample_bytes": 5000000,
+      "seconds": 3.5361003996804357,
+      "bytes_per_second": 1413987.0011756057,
+      "tokens": 1214903,
+      "pile_825GB_hours": 162.07126831868663
+    },
+    "owt32k_on_owt": {
+      "sample_bytes": 5000000,
+      "seconds": 4.2055466449819505,
+      "bytes_per_second": 1188906.0857203878,
+      "tokens": 1128966,
+      "pile_825GB_hours": 192.7542212283394
+    }
+  },
+  "max_token_id": {
+    "ts10k": 9999,
+    "owt32k": 31999
+  }
+}

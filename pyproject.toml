@@ -1,23 +1,18 @@
 [project]
 name = "student"
 version = "1.0.6"
-description = "Transformer language model from scratch, trained on TinyStories"
+description = "Transformer language model from scratch, trained on TinyStories and OpenWebText"
 requires-python = ">=3.11,<3.14"
 dependencies = [
-    "einops>=0.8.1", # tensor operations
-    "einx>=0.3.0", # more general tensor operations
-    "gradio>=4.44.0", # web UI for the text-generation playground
-    "jaxtyping>=0.3.0", # type hints for pytorch/jax/numpy
+    "einops>=0.8.1", # used by the model tests
+    "gradio>=4.44.0", # text-generation playground (app.py)
     "numpy<2",
-    "psutil>=6.1.1",
+    "psutil>=6.1.1", # tokenizer memory test
     "pytest>=8.3.4",
-    "pytest-json-report>=1.5.0",
-    "regex>=2024.11.6", # more powerful regex than the builtin `re` module
-    "submitit>=1.5.2", # job submission for SLURM
-    "tiktoken>=0.9.0",
+    "regex>=2024.11.6", # \p{L} / \p{N} classes in the pre-tokenization pattern
+    "tiktoken>=0.9.0", # reference tokenizer in the tests
     "torch~=2.6.0; sys_platform != 'darwin' or platform_machine != 'x86_64'",
     "torch~=2.2.2; sys_platform == 'darwin' and platform_machine == 'x86_64'", # Intel Macs
-    "tqdm>=4.67.1",
     "wandb>=0.19.7",
     "ty>=0.0.1a16",
 ]

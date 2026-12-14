@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
 """
-Encode a raw text file into a flat array of token IDs using a trained BPE
-tokenizer, and save it as a .npy file that `student/train.py` can memmap.
+Tokenize a text file with a trained BPE tokenizer and save the IDs as a flat .npy
+for train.py. The file is split into chunks at <|endoftext|> boundaries and the
+chunks are encoded in parallel, then joined back in order.
 
-Encoding is parallelized: the file is split on the special-token boundary
-(`<|endoftext|>`) into N chunks, each chunk is encoded in its own process,
-and the per-chunk ID arrays are concatenated in original order.
-
-Example:
-    uv run student/tokenize_dataset.py \
+    uv run python -m student.tokenize_dataset \
         --input_path data/TinyStoriesV2-GPT4-train.txt \
         --vocab_json artifacts/vocab.json \
         --merges_txt artifacts/merges.txt \
@@ -25,10 +21,10 @@ from pathlib import Path
 
 import numpy as np
 
-from student.pretokenization_example import find_chunk_boundaries
+from student.pretokenize import find_chunk_boundaries
 from student.tokenizer import Tokenizer
 
-# Globals set per worker via initializer (avoids pickling the tokenizer per task).
+# per-worker globals, set by the pool initializer so the tokenizer isn't pickled per task
 _TOKENIZER: Tokenizer | None = None
 _INPUT_PATH: str | None = None
 

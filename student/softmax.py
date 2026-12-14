@@ -4,16 +4,13 @@ import torch
 
 
 def softmax(x: torch.Tensor, dim: int) -> torch.Tensor:
-    x_max = x.max(dim=dim, keepdim=True).values
-    exp = torch.exp(x - x_max)
+    """Numerically stable softmax (the max is subtracted before exponentiating)."""
+    exp = torch.exp(x - x.max(dim=dim, keepdim=True).values)
     return exp / exp.sum(dim=dim, keepdim=True)
 
 
 def masked_softmax(scores: torch.Tensor, mask: torch.Tensor, dim: int = -1) -> torch.Tensor:
-    """
-    Softmax over `dim`, where mask==False entries get probability 0.
-    If a row is fully masked, returns all zeros for that row.
-    """
+    """Softmax where positions with mask == False get probability 0. A fully masked row is all zeros."""
     mask = mask.to(dtype=torch.bool, device=scores.device)
     scores = scores.masked_fill(~mask, float("-inf"))
 
