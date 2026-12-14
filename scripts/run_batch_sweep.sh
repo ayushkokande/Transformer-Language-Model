@@ -22,7 +22,7 @@ VAL_TOKENS="${VAL_TOKENS:-$((VAL_EVERY * BATCH * CTX))}"
 OUT=$RESULTS/batch_sweep
 
 check_prereqs
-echo "==> Batch sweep: batches=$BATCHES budget=$TOKEN_BUDGET tokens lrs=$LRS seed=$SEED"
+echo "batch sweep: batches=$BATCHES budget=$TOKEN_BUDGET tokens lrs=$LRS seed=$SEED"
 
 for bs in $BATCHES; do
   steps=$((TOKEN_BUDGET / (bs * CTX)))

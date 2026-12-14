@@ -13,7 +13,7 @@ LR_DIV4="$(calc "$BASE_LR / 4")"
 OUT=$RESULTS/ablations
 
 check_prereqs
-echo "==> Ablations: BASE_LR=$BASE_LR (BASE_LR/4=$LR_DIV4) seed=$SEED device=$DEVICE"
+echo "ablations: BASE_LR=$BASE_LR (BASE_LR/4=$LR_DIV4) seed=$SEED device=$DEVICE"
 
 run_one "$OUT/base.csv"              "$STEPS" base              --lr "$BASE_LR"
 run_one "$OUT/norm_none.csv"         "$STEPS" norm_none         --lr "$BASE_LR" --norm none

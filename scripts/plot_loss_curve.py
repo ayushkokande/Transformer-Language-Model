@@ -152,7 +152,7 @@ def main() -> None:
     )
     ax_zoom.set_xlabel(f"Iteration (batch {data['batch_size']}, ctx {data['context_length']})")
     ax_zoom.set_ylabel("Cross-entropy loss")
-    ax_zoom.set_title("Zoom: saved checkpoints 20k–100k", fontsize=10)
+    ax_zoom.set_title("Zoom: saved checkpoints 20k-100k", fontsize=10)
     ax_zoom.legend()
     ax_zoom.grid(alpha=0.3)
 

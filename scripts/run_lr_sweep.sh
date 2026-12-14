@@ -12,7 +12,7 @@ LRS="${LRS:-3e-4 1e-3 3e-3 1e-2 3e-2}"
 OUT=$RESULTS/lr_sweep
 
 check_prereqs
-echo "==> LR sweep: $LRS steps=$STEPS max_grad_norm=$MAX_GRAD_NORM seed=$SEED device=$DEVICE"
+echo "lr sweep: $LRS steps=$STEPS max_grad_norm=$MAX_GRAD_NORM seed=$SEED device=$DEVICE"
 
 for lr in $LRS; do
   run_one "$OUT/lr_$lr.csv" "$STEPS" "lr_$lr" --lr "$lr"

@@ -18,7 +18,7 @@ CSV_PATH = REPO / "results" / "owt" / "main.csv"
 OUT = REPO / "results" / "plots" / "owt_main.png"
 
 BLUE, ORANGE = "#257de0", "#f47230"
-INK, INK_2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+TEXT, MUTED, GRID, SPINE = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 SMOOTH = 50  # train loss is logged every 10 steps, so this averages over 500 steps
 
 
@@ -49,11 +49,11 @@ def main():
 
     plt.rcParams.update({
         "font.size": 10,
-        "text.color": INK,
-        "axes.labelcolor": INK_2,
-        "axes.edgecolor": AXIS,
-        "xtick.color": INK_2,
-        "ytick.color": INK_2,
+        "text.color": TEXT,
+        "axes.labelcolor": MUTED,
+        "axes.edgecolor": SPINE,
+        "xtick.color": MUTED,
+        "ytick.color": MUTED,
     })
     fig, ax = plt.subplots(figsize=(9, 4.8))
     ax.plot(it, train, color=BLUE, lw=0.6, alpha=0.2)

@@ -10,11 +10,9 @@ pinned: false
 short_description: Generate text from a from-scratch Transformer LM
 ---
 
-# 📖 TinyStories LM Playground
+# TinyStories LM Playground
 
-A from-scratch Transformer language model (byte-level BPE tokenizer, RoPE,
-SwiGLU, RMSNorm; no Hugging Face `transformers`), trained on the TinyStories
-dataset and served as an interactive text-generation playground.
-
-Type a prompt, tune temperature / top-p / length, and watch it write a short
-story token-by-token.
+Transformer language model written from scratch in PyTorch (byte-level BPE,
+RoPE, SwiGLU, RMSNorm; no Hugging Face `transformers`) and trained on
+TinyStories. Enter a prompt and set temperature, top-p and length; the text
+streams in as it is sampled.

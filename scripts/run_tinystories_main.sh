@@ -25,13 +25,11 @@ ART="${ART:-artifacts}"
 DATA="${DATA:-data}"
 DEVICE="${DEVICE:-cuda}"
 
-echo "==> Config: vocab=$VOCAB_SIZE iters=$MAX_ITERS ctx=$CTX batch=$BATCH"
-echo "           d_model=$D_MODEL layers=$LAYERS heads=$HEADS d_ff=$D_FF nproc=$NPROC device=$DEVICE"
+echo "vocab=$VOCAB_SIZE iters=$MAX_ITERS ctx=$CTX batch=$BATCH d_model=$D_MODEL layers=$LAYERS heads=$HEADS d_ff=$D_FF nproc=$NPROC device=$DEVICE"
 
-echo "==> [0-2/4] Deps, download, BPE, tokenize"
 VOCAB_SIZE="$VOCAB_SIZE" NPROC="$NPROC" ART="$ART" DATA="$DATA" bash scripts/prepare_data.sh
 
-echo "==> [3/4] Train Transformer LM"
+echo "training"
 uv run python -m student.train \
   --train_data "$ART/train.npy" --val_data "$ART/val.npy" \
   --vocab_size "$VOCAB_SIZE" --context_length "$CTX" --batch_size "$BATCH" \
@@ -39,11 +37,11 @@ uv run python -m student.train \
   --max_iters "$MAX_ITERS" --cosine_cycle_iters "$MAX_ITERS" \
   --checkpoint_dir "$ART/checkpoints" --device "$DEVICE"
 
-echo "==> [4/4] Sample from final checkpoint"
+echo "sampling from the final checkpoint"
 CKPT="$ART/checkpoints/checkpoint_${MAX_ITERS}.pt"
 uv run python -m student.decode \
   --checkpoint "$CKPT" --vocab_json "$ART/vocab.json" --merges_txt "$ART/merges.txt" \
   --prompt "Once upon a time" --max_new_tokens 200 --temperature 0.8 --top_p 0.95 \
   --device "$DEVICE"
 
-echo "==> Done. Checkpoint: $CKPT"
+echo "done, checkpoint: $CKPT"

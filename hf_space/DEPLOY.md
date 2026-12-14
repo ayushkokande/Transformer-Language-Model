@@ -4,9 +4,8 @@ This puts `app.py` on a free CPU Space at `https://<you>-tinystories-lm.hf.space
 embedded in a page with an iframe. The model is 28,924,416 parameters (counted from
 `checkpoint_100000.pt`).
 
-## Prerequisites
-- A Hugging Face account (https://huggingface.co/join)
-- `checkpoint_100000.pt`, `vocab.json` and `merges.txt` from training
+You need a Hugging Face account and the `checkpoint_100000.pt`, `vocab.json` and `merges.txt` from
+training.
 
 ## 1. Strip the optimizer state (optional)
 The training checkpoint also holds AdamW's two moment buffers, so it's about 3x the size of the
@@ -19,8 +18,8 @@ python -c "import torch; c=torch.load('checkpoint_100000.pt', map_location='cpu'
 That takes it from 347 MB to about 116 MB (28,924,416 fp32 weights).
 
 ## 2. Create the Space
-At https://huggingface.co/new-space: name it `tinystories-lm`, SDK **Gradio**, hardware
-**CPU basic (free)**, visibility **Public**. Note the git URL it gives you.
+At https://huggingface.co/new-space: name it `tinystories-lm`, SDK Gradio, hardware
+CPU basic (free), visibility Public. Note the git URL it gives you.
 
 ## 3. Fill the Space repo
 From the project root:
@@ -67,6 +66,5 @@ Use the direct app URL in the iframe:
 
 Free Spaces sleep after a while without traffic, so the first load after that is slow.
 
-## Notes
-- No arguments needed on Spaces: `app.py` sees `SPACE_ID` and loads from `model/`.
-- To point at differently named files, set the Space variables `MODEL_CKPT`, `VOCAB_JSON`, `MERGES_TXT`.
+On Spaces `app.py` sees `SPACE_ID` and loads from `model/` with no arguments. For differently named
+files, set the Space variables `MODEL_CKPT`, `VOCAB_JSON` and `MERGES_TXT`.

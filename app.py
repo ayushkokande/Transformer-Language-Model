@@ -54,11 +54,7 @@ def stream(prompt: str, max_new_tokens: int, temperature: float, top_p: float):
 
 def build_ui() -> gr.Blocks:
     with gr.Blocks(title="TinyStories LM Playground") as demo:
-        gr.Markdown(
-            "# 📖 TinyStories LM Playground\n"
-            "Generate text from your from-scratch Transformer LM. "
-            "Lower temperature = safer/repetitive, higher = more creative."
-        )
+        gr.Markdown("# TinyStories LM Playground\nTransformer language model trained from scratch on TinyStories.")
         with gr.Row():
             with gr.Column(scale=3):
                 prompt = gr.Textbox(

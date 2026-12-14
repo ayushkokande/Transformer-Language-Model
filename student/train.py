@@ -226,13 +226,9 @@ def main() -> None:
         val_loss = None
 
         if log_now:
-            msg = f"iter {it} loss {train_loss:.4f} lr {lr:.2e}"
-            print(msg)
+            print(f"iter {it} loss {train_loss:.4f} lr {lr:.2e}")
             if args.wandb_project:
-                try:
-                    wandb.log({"train/loss": train_loss, "train/lr": lr}, step=it)
-                except Exception:
-                    pass
+                wandb.log({"train/loss": train_loss, "train/lr": lr}, step=it)
 
         if val_now:
             model.eval()
@@ -245,10 +241,7 @@ def main() -> None:
             val_loss = sum(val_losses) / len(val_losses)
             print(f"iter {it} val_loss {val_loss:.4f}")
             if args.wandb_project:
-                try:
-                    wandb.log({"val/loss": val_loss}, step=it)
-                except Exception:
-                    pass
+                wandb.log({"val/loss": val_loss}, step=it)
 
         if csv_logger is not None and (log_now or val_now):
             csv_logger.log(it, train_loss, val_loss, lr, time.perf_counter() - t_start)
@@ -261,10 +254,7 @@ def main() -> None:
     if csv_logger is not None:
         csv_logger.close()
     if args.wandb_project:
-        try:
-            wandb.finish()
-        except Exception:
-            pass
+        wandb.finish()
     print("Training complete.")
 
 

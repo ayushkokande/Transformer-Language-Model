@@ -32,7 +32,7 @@ ABLATION_ORDER = ("base", "norm_none", "norm_none_lr_div4", "norm_post", "pos_no
 # colorblind-safe palette, used in order
 COLORS = ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17")
 MARKERS = ("o", "s", "^", "D", "v", "P")
-INK, INK_2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+TEXT, MUTED, GRID, SPINE = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 
 
 @dataclass
@@ -154,10 +154,6 @@ def warn(msg: str) -> None:
     print(f"WARNING: {msg}", file=sys.stderr)
 
 
-def _float(s: str) -> float:
-    return float(s)  # accepts "nan"/"inf", which a diverged run logs
-
-
 def load_run(results: Path, key: str) -> Run | None:
     path = results / f"{key}.csv"
     if not path.exists():
@@ -182,10 +178,10 @@ def load_run(results: Path, key: str) -> Run | None:
         it = int(r["iter"])
         if r["train_loss"] != "":
             run.iters.append(it)
-            run.train.append(_float(r["train_loss"]))
+            run.train.append(float(r["train_loss"]))
         if r["val_loss"] != "":
             run.val_iters.append(it)
-            run.val.append(_float(r["val_loss"]))
+            run.val.append(float(r["val_loss"]))
     if not run.iters and not run.val:
         warn(f"{rel(path)}: no data rows")
         return None
@@ -227,7 +223,7 @@ def label_line_ends(ax, ends: list[tuple[float, float, str]], x_span: float) -> 
     for x, y, text in sorted(ends, key=lambda e: e[1]):
         y_text = max(y, last_y + gap)
         last_y = y_text
-        ax.text(x + 0.012 * x_span, y_text, text, va="center", fontsize=8.5, color=INK)
+        ax.text(x + 0.012 * x_span, y_text, text, va="center", fontsize=8.5, color=TEXT)
 
 
 def source_note(runs: list[Run]) -> str:
@@ -268,11 +264,11 @@ def plot_comparison(comp: Comparison, runs: dict[str, Run], smooth: int, plots_d
     plt.rcParams.update(
         {
             "font.family": "sans-serif",
-            "axes.edgecolor": AXIS,
-            "axes.labelcolor": INK_2,
-            "xtick.color": INK_2,
-            "ytick.color": INK_2,
-            "axes.titlecolor": INK,
+            "axes.edgecolor": SPINE,
+            "axes.labelcolor": MUTED,
+            "xtick.color": MUTED,
+            "ytick.color": MUTED,
+            "axes.titlecolor": TEXT,
             "axes.spines.top": False,
             "axes.spines.right": False,
         }
@@ -343,11 +339,12 @@ def plot_comparison(comp: Comparison, runs: dict[str, Run], smooth: int, plots_d
         ax.grid(color=GRID, lw=0.8)
         ax.set_axisbelow(True)
     ax_tr.set_ylabel("cross-entropy loss")
-    # many runs: two columns in the top-right corner, so the legend doesn't sit on the curves
-    ax_val.legend(frameon=False, fontsize=8.5, labelcolor=INK, **({"loc": "upper right", "ncol": 2} if len(comp.runs) > 4 else {}))
+    # with many runs a one-column legend covers the curves
+    legend_kw = {"loc": "upper right", "ncol": 2} if len(comp.runs) > 4 else {}
+    ax_val.legend(frameon=False, fontsize=8.5, labelcolor=TEXT, **legend_kw)
 
-    fig.suptitle(comp.title, x=0.01, ha="left", fontsize=13, color=INK)
-    fig.text(0.01, 0.01, source_note([runs[k] for k, _ in comp.runs]), fontsize=7, color=INK_2)
+    fig.suptitle(comp.title, x=0.01, ha="left", fontsize=13, color=TEXT)
+    fig.text(0.01, 0.01, source_note([runs[k] for k, _ in comp.runs]), fontsize=7, color=MUTED)
     fig.tight_layout(rect=(0, 0.03, 1, 0.97))
 
     plots_dir.mkdir(parents=True, exist_ok=True)

@@ -24,6 +24,7 @@ from student.softmax import softmax
 from student.swiglu import SwiGLU, silu
 from student.tokenizer import Tokenizer
 
+
 def run_linear(d_in: int, d_out: int, weights: torch.Tensor, in_features: torch.Tensor) -> torch.Tensor:
     layer = Linear(d_in, d_out)
     layer.load_state_dict({"W": weights})

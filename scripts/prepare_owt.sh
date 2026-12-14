@@ -18,10 +18,10 @@ TRAIN_TXT="$DATA/owt_train.txt"
 VAL_TXT="$DATA/owt_valid.txt"
 BASE="https://huggingface.co/datasets/stanford-cs336/owt-sample/resolve/main"
 
-echo "==> [owt 1/4] Sync deps"
+echo "syncing deps"
 uv sync
 
-echo "==> [owt 2/4] Download OpenWebText sample"
+echo "downloading OpenWebText sample"
 mkdir -p "$DATA"
 for split in train valid; do
   txt="$DATA/owt_$split.txt"
@@ -31,17 +31,17 @@ for split in train valid; do
   fi
 done
 
-echo "==> [owt 3/4] Train BPE tokenizer (vocab $VOCAB_SIZE)"
+echo "training BPE tokenizer (vocab $VOCAB_SIZE)"
 if [ ! -f "$ART_OWT/vocab.json" ]; then
   uv run python -m student.train_bpe \
     --input_path "$TRAIN_TXT" --vocab_size "$VOCAB_SIZE" \
     --out_dir "$ART_OWT" --num_processes "$NPROC" \
     --timing_out results/owt/bpe_timing.txt
 else
-  echo "    (skip: $ART_OWT/vocab.json exists)"
+  echo "skipping BPE: $ART_OWT/vocab.json exists"
 fi
 
-echo "==> [owt 4/4] Tokenize train + val -> .npy"
+echo "tokenizing train and val"
 [ -f "$ART_OWT/train.npy" ] || uv run python -m student.tokenize_dataset \
   --input_path "$TRAIN_TXT" --vocab_json "$ART_OWT/vocab.json" --merges_txt "$ART_OWT/merges.txt" \
   --output_path "$ART_OWT/train.npy" --num_processes "$NPROC"
@@ -49,4 +49,4 @@ echo "==> [owt 4/4] Tokenize train + val -> .npy"
   --input_path "$VAL_TXT" --vocab_json "$ART_OWT/vocab.json" --merges_txt "$ART_OWT/merges.txt" \
   --output_path "$ART_OWT/val.npy" --num_processes "$NPROC"
 
-echo "==> OWT data ready: $ART_OWT/train.npy $ART_OWT/val.npy"
+echo "data ready: $ART_OWT/train.npy $ART_OWT/val.npy"

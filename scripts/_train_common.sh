@@ -93,33 +93,33 @@ run_one() {
     return 0
   fi
   if run_complete "$csv" "$steps"; then
-    echo "==> [$name] already complete ($csv), skipping"
+    echo "[$name] already complete ($csv), skipping"
     return 0
   fi
   if [ -e "$csv" ]; then
     # don't append a second run onto a half-finished CSV
     mv "$csv" "$stem.csv.partial"
-    echo "==> [$name] moved incomplete $csv -> $stem.csv.partial"
+    echo "[$name] moved incomplete $csv to $stem.csv.partial"
   fi
   mkdir -p "$(dirname "$csv")"
 
-  echo "==> [$name] steps=$steps flags: $*"
+  echo "[$name] steps=$steps flags: $*"
   if "${cmd[@]}" 2>&1 | tee "$stem.log"; then
-    echo "==> [$name] done -> $csv"
+    echo "[$name] done: $csv"
   else
-    echo "==> [$name] FAILED (see $stem.log)" >&2
+    echo "[$name] FAILED, see $stem.log" >&2
     FAILED_RUNS+=("$name")
   fi
 }
 
 report_and_exit() {
   if [ "${#FAILED_RUNS[@]}" -gt 0 ]; then
-    echo "==> Failed runs: ${FAILED_RUNS[*]}" >&2
+    echo "failed runs: ${FAILED_RUNS[*]}" >&2
     exit 1
   fi
   if [ "${DRY_RUN:-0}" = 1 ]; then
-    echo "==> Dry run only; nothing was trained."
+    echo "dry run, nothing trained"
   else
-    echo "==> All runs complete."
+    echo "all runs complete"
   fi
 }

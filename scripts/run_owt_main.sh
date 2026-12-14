@@ -28,7 +28,7 @@ for f in "$ART_OWT/train.npy" "$ART_OWT/val.npy" "$ART_OWT/vocab.json"; do
 done
 mkdir -p "$OUT"
 
-echo "==> OWT main: iters=$MAX_ITERS ckpt_every=$CKPT_EVERY val_every=$VAL_EVERY extra='$EXTRA_FLAGS'"
+echo "owt main: iters=$MAX_ITERS ckpt_every=$CKPT_EVERY val_every=$VAL_EVERY extra='$EXTRA_FLAGS'"
 # shellcheck disable=SC2086
 uv run python -m student.train \
   --train_data "$ART_OWT/train.npy" --val_data "$ART_OWT/val.npy" \
@@ -43,7 +43,7 @@ uv run python -m student.train \
   $EXTRA_FLAGS 2>&1 | tee "$OUT/main.log"
 
 CKPT="$ART_OWT/checkpoints/checkpoint_${MAX_ITERS}.pt"
-echo "==> Sampling from $CKPT"
+echo "sampling from $CKPT"
 {
   for prompt in "The" "In a recent study," "The city council voted"; do
     echo "### prompt: $prompt"
@@ -55,4 +55,4 @@ echo "==> Sampling from $CKPT"
   done
 } 2>&1 | tee "$OUT/generate.txt"
 
-echo "==> Done. Checkpoint: $CKPT"
+echo "done, checkpoint: $CKPT"

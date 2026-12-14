@@ -17,25 +17,25 @@ TRAIN_TXT="$DATA/TinyStoriesV2-GPT4-train.txt"
 VAL_TXT="$DATA/TinyStoriesV2-GPT4-valid.txt"
 BASE="https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main"
 
-echo "==> [prep 1/4] Sync deps"
+echo "syncing deps"
 uv sync
 
-echo "==> [prep 2/4] Download TinyStories"
+echo "downloading TinyStories"
 mkdir -p "$DATA"
 [ -f "$TRAIN_TXT" ] || wget -q --show-progress -O "$TRAIN_TXT" "$BASE/TinyStoriesV2-GPT4-train.txt"
 [ -f "$VAL_TXT" ]   || wget -q --show-progress -O "$VAL_TXT"   "$BASE/TinyStoriesV2-GPT4-valid.txt"
 
-echo "==> [prep 3/4] Train BPE tokenizer"
+echo "training BPE tokenizer"
 if [ ! -f "$ART/vocab.json" ]; then
   uv run python -m student.train_bpe \
     --input_path "$TRAIN_TXT" --vocab_size "$VOCAB_SIZE" \
     --out_dir "$ART" --num_processes "$NPROC" \
     --timing_out results/tinystories/bpe_timing.txt
 else
-  echo "    (skip: $ART/vocab.json exists; results/tinystories/bpe_timing.txt not regenerated)"
+  echo "skipping BPE: $ART/vocab.json exists (bpe_timing.txt left as is)"
 fi
 
-echo "==> [prep 4/4] Tokenize train + val -> .npy"
+echo "tokenizing train and val"
 [ -f "$ART/train.npy" ] || uv run python -m student.tokenize_dataset \
   --input_path "$TRAIN_TXT" --vocab_json "$ART/vocab.json" --merges_txt "$ART/merges.txt" \
   --output_path "$ART/train.npy" --num_processes "$NPROC"
@@ -43,4 +43,4 @@ echo "==> [prep 4/4] Tokenize train + val -> .npy"
   --input_path "$VAL_TXT" --vocab_json "$ART/vocab.json" --merges_txt "$ART/merges.txt" \
   --output_path "$ART/val.npy" --num_processes "$NPROC"
 
-echo "==> Data ready: $ART/train.npy $ART/val.npy"
+echo "data ready: $ART/train.npy $ART/val.npy"
